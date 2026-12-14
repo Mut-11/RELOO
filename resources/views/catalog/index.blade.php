@@ -3,29 +3,20 @@
 @section('title', 'Katalog — RELOO')
 
 @section('content')
-<main class="container py-5">
-    <x-page-header
-        eyebrow="Marketplace mahasiswa PCR"
-        title="Temukan barang pilihanmu"
-        description="Gunakan pencarian dan filter untuk menemukan barang yang kamu butuhkan."
-    >
-        <x-slot:actions>
-            @auth
-                @if (! auth()->user()->isAdminOperator())
-                    <a href="{{ route('my-products.create') }}" class="btn btn-primary">+ Pasang produk</a>
-                @endif
-            @endauth
-        </x-slot:actions>
-    </x-page-header>
+<main class="rl-wrap py-3">
+    <div class="rs">
+        <p>Bayar tunai saat serah terima. Cek barangnya dulu di titik temu kampus.</p>
+    </div>
 
-    <div class="row g-4 catalog-page-layout">
-        <aside class="col-lg-3">
-            <form method="GET" action="{{ route('catalog.index') }}" class="card surface-card reloo-card catalog-filter-card p-3 p-md-4">
+    @include('catalog._toolbar')
+
+    <details class="rf" @if ($errors->any()) open @endif>
+        <summary>Filter lainnya</summary>
+        <form method="GET" action="{{ route('catalog.index') }}" class="rf-form">
                 @if (! empty($filters['q']))
                     <input type="hidden" name="q" value="{{ $filters['q'] }}">
                 @endif
-                <h2 class="h6 fw-bold mb-3">Filter Produk</h2>
-
+                
                 <div class="mb-3">
                     <label for="category" class="form-label small fw-semibold">Kategori</label>
                     <select id="category" name="category" class="form-select">
@@ -58,55 +49,31 @@
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="sort" class="form-label small fw-semibold">Urutkan</label>
-                    <select id="sort" name="sort" class="form-select">
-                        <option value="latest" @selected(($filters['sort'] ?? 'latest') === 'latest')>Terbaru</option>
-                        <option value="cheapest" @selected(($filters['sort'] ?? '') === 'cheapest')>Termurah</option>
-                        <option value="expensive" @selected(($filters['sort'] ?? '') === 'expensive')>Termahal</option>
-                    </select>
-                </div>
+                @if (! empty($filters['sort']))
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] }}">
+                @endif
 
                 <div class="d-grid gap-2">
                     <button class="btn btn-primary" type="submit">Terapkan Filter</button>
                     <a href="{{ route('catalog.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                 </div>
             </form>
-        </aside>
+    </details>
 
-        <section class="col-lg-9">
-            <form method="GET" action="{{ route('catalog.index') }}" class="card surface-card reloo-card catalog-search-card mb-4">
-                @foreach (['category', 'condition', 'min_price', 'max_price', 'sort'] as $param)
-                    @if (! empty($filters[$param]))
-                        <input type="hidden" name="{{ $param }}" value="{{ $filters[$param] }}">
-                    @endif
-                @endforeach
-                <div class="d-flex gap-2">
-                    <label class="visually-hidden" for="q">Cari produk</label>
-                    <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="Cari produk berdasarkan judul...">
-                    <button class="btn btn-primary btn-search px-4" type="submit">Cari</button>
-                </div>
-            </form>
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">Periksa kembali filter yang dipilih.</div>
+    @endif
 
-            @if ($errors->any())
-                <div class="alert alert-danger" role="alert">Periksa kembali filter yang dipilih.</div>
-            @endif
-
-            @if ($products->isEmpty())
-                <x-empty-state
-                    icon="search"
-                    title="Produk belum ditemukan"
-                    description="Coba kata kunci atau filter yang berbeda."
-                />
-            @else
-                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4 catalog-product-grid">
-                    @foreach ($products as $product)
-                        <div class="col">@include('components.product-card', ['product' => $product])</div>
-                    @endforeach
-                </div>
-                <div class="mt-4">{{ $products->links('pagination::bootstrap-5') }}</div>
-            @endif
-        </section>
-    </div>
+    <h1 class="rh">{{ filled($filters['q'] ?? null) ? 'Hasil untuk “'.$filters['q'].'”' : 'Katalog' }}</h1>
+    @if ($products->isEmpty())
+        <x-empty-state icon="search" title="Produk belum ditemukan" description="Coba kata kunci atau filter yang berbeda." />
+    @else
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+            @foreach ($products as $product)
+                <div class="col">@include('components.product-card', ['product' => $product])</div>
+            @endforeach
+        </div>
+        <div class="mt-4">{{ $products->links('pagination::bootstrap-5') }}</div>
+    @endif
 </main>
 @endsection
