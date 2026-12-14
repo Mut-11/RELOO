@@ -1,79 +1,47 @@
 @php
     $currentUser = auth()->user();
     $isMarketplaceUser = $currentUser?->role === \App\Enums\UserRole::User;
+    $isAdmin = (bool) $currentUser?->isAdminOperator();
     $cartItemCount = $isMarketplaceUser ? $currentUser->cart?->items()->sum('quantity') ?? 0 : 0;
+    $q = request()->routeIs('catalog.*') ? (string) request()->query('q') : '';
+    // Kategori ini belum ada di database, jadi sementara memakai pencarian judul produk.
+    $menu = ['Semua' => null, 'Pria' => 'pria', 'Wanita' => 'wanita', 'Vintage' => 'vintage', 'Sepatu & Tas' => 'sepatu'];
+    $sellUrl = $currentUser ? route('my-products.create') : route('login');
 @endphp
 
-<nav class="navbar navbar-expand-lg navbar-reloo" aria-label="Navigasi utama">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('home') }}" aria-label="RELOO, beranda">
-            <span class="brand-mark" aria-hidden="true">R</span><span>RELOO</span>
-        </a>
+<nav class="rl-nav" aria-label="Navigasi utama">
+    <div class="rl-wrap rl-nav__row">
+        <a class="rl-wordmark" href="{{ route('home') }}" aria-label="RELOO, beranda">RELOO</a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-            aria-controls="mainNavigation" aria-expanded="false" aria-label="Buka navigasi">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="rl-cats">
+            @foreach ($menu as $label => $term)
+                <a href="{{ route('catalog.index', $term ? ['q' => $term] : []) }}"
+                    @if (request()->routeIs('catalog.index') && $q === (string) $term) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+        </div>
 
-        <div class="collapse navbar-collapse" id="mainNavigation">
-            <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1 py-3 py-lg-0">
-                <a @class(['nav-link', 'active' => request()->routeIs('home')]) href="{{ route('home') }}"
-                    @if (request()->routeIs('home')) aria-current="page" @endif>
-                    <svg class="navbar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z" />
-                    </svg><span>Beranda</span>
+        <form class="rl-search d-none d-md-flex" role="search" method="GET" action="{{ route('catalog.index') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg>
+            <input type="search" name="q" maxlength="100" value="{{ $q }}" aria-label="Cari produk" placeholder="Cari item vintage, brand, atau @seller...">
+        </form>
+
+        <div class="rl-actions">
+            @unless ($isAdmin)
+                <a class="rl-sell d-none d-md-inline-flex" href="{{ $sellUrl }}">+ Jual Barang</a>
+            @endunless
+            <button type="button" class="rl-icon d-md-none" data-bs-toggle="offcanvas" data-bs-target="#rlDrawer" aria-controls="rlDrawer" aria-label="Cari produk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg></button>
+            @if ($isAdmin)
+                <a class="rl-sell" href="{{ route('admin.dashboard') }}">Panel Admin</a>
+            @else
+                <button type="button" class="rl-icon d-none d-sm-inline-flex" disabled title="Wishlist segera hadir" aria-label="Wishlist (segera hadir)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7a4.400 4.4 0 0 1 8 2.600C20 15.4 12 20 12 20Z"/></svg></button>
+                <a class="rl-icon d-none d-sm-inline-flex" href="{{ $currentUser ? route('conversations.index') : route('login') }}" aria-label="Chat dan nego"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11.3 6.400L4 20l1.5-4.200A7.5 7.5 0 1 1 20 11.5Z"/></svg></a>
+            @endif
+            @if ($isMarketplaceUser)
+                <a class="rl-icon" href="{{ route('cart.index') }}" aria-label="Keranjang, {{ $cartItemCount }} barang">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.200 10.200a2 2 0 0 0 2 1.600h7.700a2 2 0 0 0 1.900-1.400L20 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+                    @if ($cartItemCount > 0)<span class="rl-count">{{ $cartItemCount }}</span>@endif
                 </a>
-                <a @class([
-                    'nav-link',
-                    'active' => request()->routeIs(
-                        'catalog.*',
-                        'products.show',
-                        'products.buy'),
-                ]) href="{{ route('catalog.index') }}"
-                    @if (request()->routeIs('catalog.*', 'products.show', 'products.buy')) aria-current="page" @endif>
-                    <svg class="navbar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-                        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-                        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-                        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-                    </svg><span>Katalog</span>
-                </a>
-
-                @guest
-                    <a @class(['nav-link', 'active' => request()->routeIs('login')]) href="{{ route('login') }}"
-                        @if (request()->routeIs('login')) aria-current="page" @endif>Masuk</a>
-                    <a class="btn btn-primary btn-sm navbar-register-btn ms-lg-2" href="{{ route('register') }}">
-                        Daftar
-                    </a>
-                @else
-                    @if ($isMarketplaceUser)
-                        <a @class([
-                            'nav-link',
-                            'active' => request()->routeIs('conversations.*'),
-                        ]) href="{{ route('conversations.index') }}"
-                            @if (request()->routeIs('conversations.*')) aria-current="page" @endif>
-                            <svg class="navbar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path
-                                    d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.3-.6L4 20l1.5-4A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z" />
-                            </svg><span>Chat</span>
-                        </a>
-                        <a @class(['nav-link', 'active' => request()->routeIs('cart.*')]) href="{{ route('cart.index') }}"
-                            aria-label="Keranjang, {{ $cartItemCount }} barang"
-                            @if (request()->routeIs('cart.*')) aria-current="page" @endif>
-                            <svg class="navbar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L20 8H6" />
-                                <circle cx="10" cy="20" r="1" />
-                                <circle cx="17" cy="20" r="1" />
-                            </svg><span>Keranjang</span>
-                            @if ($cartItemCount > 0)
-                                <span class="badge rounded-pill text-bg-primary">{{ $cartItemCount }}</span>
-                            @endif
-                        </a>
-                        <div class="nav-item dropdown notification-dropdown" data-notification-menu
+                <div class="nav-item dropdown notification-dropdown" data-notification-menu
                             data-poll-url="{{ route('notifications.poll') }}"
                             data-read-all-url="{{ route('notifications.read-all') }}"
                             data-read-url-template="{{ route('notifications.read', ['notification' => '__notification__']) }}">
@@ -139,20 +107,15 @@
                                 </div>
                             </div>
                         </div>
-                    @elseif ($currentUser->isAdminOperator())
-                        <a class="nav-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>
-                    @endif
-
-                    @if ($isMarketplaceUser)
-                        <div class="nav-item dropdown profile-dropdown ms-lg-1" data-hover-dropdown>
-                            <button class="btn profile-menu-toggle d-flex align-items-center gap-2 dropdown-toggle"
+                <div class="nav-item dropdown profile-dropdown ms-lg-1" data-hover-dropdown>
+                            <button class="btn profile-menu-toggle d-flex align-items-center gap-2 "
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false"
                                 aria-label="Menu akun {{ $currentUser->name }}">
                                 @include('components.user-avatar', [
                                     'user' => $currentUser,
                                     'size' => 'sm',
                                 ])
-                                <span class="d-none d-xl-inline text-start">
+                                <span class="d-none">
                                     <span class="d-block small fw-semibold lh-sm">{{ $currentUser->name }}</span>
                                     <span class="d-block text-muted-reloo profile-menu-program">Akun mahasiswa PCR</span>
                                 </span>
@@ -180,9 +143,34 @@
                                 </form>
                             </div>
                         </div>
-                    @endif
-                @endguest
-            </div>
+            @endif
+            @guest
+                <a class="rl-login" href="{{ route('login') }}">Masuk</a>
+            @endguest
+            <button type="button" class="rl-icon rl-burger" data-bs-toggle="offcanvas" data-bs-target="#rlDrawer" aria-controls="rlDrawer" aria-label="Buka menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
     </div>
 </nav>
+
+<div class="offcanvas offcanvas-end rl-drawer" tabindex="-1" id="rlDrawer" aria-labelledby="rlDrawerTitle">
+    <div class="offcanvas-header">
+        <span class="rl-wordmark" id="rlDrawerTitle">RELOO</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form class="rl-search d-flex mb-3" role="search" method="GET" action="{{ route('catalog.index') }}">
+            <input type="search" name="q" maxlength="100" value="{{ $q }}" aria-label="Cari produk" placeholder="Cari item vintage, brand, atau @seller...">
+        </form>
+        @foreach ($menu as $label => $term)
+            <a href="{{ route('catalog.index', $term ? ['q' => $term] : []) }}">{{ $label }}</a>
+        @endforeach
+        <hr>
+        @unless ($isAdmin)
+            <a href="{{ $currentUser ? route('conversations.index') : route('login') }}">Chat dan nego</a>
+            <a class="rl-sell mt-3" href="{{ $sellUrl }}">+ Jual Barang</a>
+        @endunless
+        @guest
+            <a href="{{ route('register') }}">Daftar akun</a>
+        @endguest
+    </div>
+</div>
