@@ -1,0 +1,87 @@
+/* RELOO shared design tokens — campus marketplace, green and neutral palette. */
+:root {
+    --reloo-color-primary: #5b50d6;
+    --reloo-color-primary-hover: #4b42bd;
+    --reloo-color-primary-dark: #4037a4;
+    --reloo-color-primary-mid: #6c63e6;
+    --reloo-color-primary-light: #eeecff;
+    --reloo-color-primary-pale: #f5f4ff;
+    --reloo-color-secondary: #596070;
+    --reloo-color-background: #f5f5fc;
+    --reloo-color-surface: #ffffff;
+    --reloo-color-surface-muted: #f2f1fb;
+    --reloo-color-text: #24233a;
+    --reloo-color-text-secondary: #73748a;
+    --reloo-color-border: #e2e1ef;
+    --reloo-color-border-subtle: #efeff7;
+
+    --reloo-color-success: #198754;
+    --reloo-color-warning: #b7791f;
+    --reloo-color-danger: #dc3545;
+    --reloo-color-info: #286b82;
+    --reloo-color-primary-focus: rgb(91 80 214 / 34%);
+    --reloo-color-primary-focus-soft: rgb(91 80 214 / 13%);
+    --reloo-color-chat-canvas: #f7f6ff;
+
+    /* Bootstrap runtime hooks. */
+    --bs-primary: var(--reloo-color-primary);
+    --bs-primary-rgb: 91, 80, 214;
+    --bs-info: var(--reloo-color-info);
+    --bs-info-rgb: 40, 107, 130;
+    --bs-link-color: var(--reloo-color-primary);
+    --bs-link-color-rgb: 91, 80, 214;
+    --bs-link-hover-color: var(--reloo-color-primary-hover);
+    --bs-link-hover-color-rgb: 75, 66, 189;
+    --bs-focus-ring-color: var(--reloo-color-primary-focus-soft);
+    --bs-border-color: var(--reloo-color-border);
+    --bs-pagination-color: var(--reloo-color-primary);
+    --bs-pagination-hover-color: var(--reloo-color-primary-hover);
+    --bs-pagination-focus-color: var(--reloo-color-primary-hover);
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem var(--reloo-color-primary-focus-soft);
+    --bs-pagination-active-bg: var(--reloo-color-primary);
+    --bs-pagination-active-border-color: var(--reloo-color-primary);
+
+
+    /* Compatibility aliases for legacy selectors.
+       These names remain for backward compatibility; their values are RELOO green. */
+    --reloo-color-purple-deep: var(--reloo-color-primary-dark);
+    --reloo-color-purple-light: var(--reloo-color-primary-light);
+    --reloo-color-purple-mid: var(--reloo-color-primary-mid);
+    --reloo-color-purple-pale: var(--reloo-color-primary-pale);
+    --reloo-color-accent: var(--reloo-color-primary);
+
+    --reloo-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --reloo-font-size-xs: .75rem;
+    --reloo-font-size-sm: .875rem;
+    --reloo-font-size-base: 1rem;
+    --reloo-font-size-lg: 1.125rem;
+    --reloo-font-size-xl: 1.25rem;
+    --reloo-font-size-2xl: 1.5rem;
+    --reloo-font-size-3xl: 2rem;
+
+    --reloo-space-1: .25rem;
+    --reloo-space-2: .5rem;
+    --reloo-space-3: .75rem;
+    --reloo-space-4: 1rem;
+    --reloo-space-6: 1.5rem;
+    --reloo-space-8: 2rem;
+    --reloo-space-12: 3rem;
+    --reloo-space-16: 4rem;
+
+    --reloo-radius-control: .5rem;
+    --reloo-radius-card: .75rem;
+    --reloo-radius-panel: 1rem;
+    --reloo-radius-pill: 9999px;
+    --reloo-shadow-soft: 0 2px 8px rgb(23 33 43 / 6%);
+    --reloo-shadow-hover: 0 8px 20px rgb(23 33 43 / 9%);
+
+    --reloo-container-max: 80rem;
+    --reloo-container-form-max: 56rem;
+    --reloo-page-inline: clamp(1rem, 2vw, 1.75rem);
+    --reloo-page-block: clamp(1.5rem, 4vw, 2.5rem);
+    --reloo-section-gap: clamp(2rem, 4vw, 3rem);
+    --reloo-card-padding: 1.25rem;
+    --reloo-card-padding-lg: 1.5rem;
+    --reloo-sidebar-width: 16.5rem;
+    --reloo-navbar-height: 4.5rem;
+}
